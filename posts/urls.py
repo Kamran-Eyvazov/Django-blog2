@@ -3,8 +3,10 @@ from . import views
 
 
 urlpatterns = [
-        path("like/<int:post_id>/", views.like_post, name="like_post"),
-        path('favourite/<int:post_id>/', views.add_favourite, name='add_favourite'),  
+        path('post/like/<slug:slug>/', views.like_post, name='like_post'),
+        path('post/favourite/<slug:slug>/', views.add_favourite, name='add_favourite'),
+        path('post/comment/<slug:slug>/', views.post_comment, name='post_comment'),
+        path('post/<slug:slug>/', views.post, name='post'),
 
 
 ]

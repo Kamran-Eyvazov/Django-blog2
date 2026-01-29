@@ -64,12 +64,27 @@
 
 			<!-- Like düyməsi və sayı -->
 
-            <a href="{% url 'like_post' post.id %}">❤️ Like</a>
-                <p>Like sayı: {{ post.like_set.count }}</p>
+           <form method="post" action="{% url 'like_post' post.slug %}">
+            {% csrf_token %}
+            {% if user in post.likes.all %}
+                <button type="submit">💔 Unlike ({{ post.total_likes }})</button>
+            {% else %}
+                <button type="submit">❤️ Like ({{ post.total_likes }})</button>
+            {% endif %}
+            </form>
+
 
 			<!-- Favorite -->
 
-		    <a href="{% url 'add_favourite' post.id %}">⭐ Favourite</a>
+		    
+			<form method="post" action="{% url 'add_favourite' post.slug %}">
+            {% csrf_token %}
+            {% if user in post.favourites.all %}
+                <button type="submit">* no Favourite ({{ post.total_favourites }})</button>
+            {% else %}
+                <button type="submit">⭐ Favourite ({{ post.total_favourites }})</button>
+            {% endif %}
+            </form>
 
 			<!-- Oxunma sayı -->
 
@@ -79,18 +94,32 @@
 
 			<!-- Şərhlər -->
 
-			<hr class="my-8">
+<h2>{{ post.title }}</h2>
+<p>{{ post.body }}</p>
 
-            <h3 class="text-2xl font-bold mb-4">Şərhlər</h3>
+<hr>
 
-            {% for comment in comments %}
-                <div class="mb-4 p-4 bg-white rounded shadow">
-                     <p class="font-semibold">{{ comment.name }}</p>
-                     <p class="text-gray-700">{{ comment.body }}</p>
-                </div>
-            {% empty %}
-                <p class="text-gray-500">Şərh yoxdur</p>
-            {% endfor %}
+<h3>Comment yaz</h3>
+
+<form method="POST" action="{% url 'post_comment' post.slug %}">
+    {% csrf_token %}
+    <textarea name="comment" rows="3" required></textarea><br>
+    <button type="submit">Göndər</button>
+</form>
+
+
+<hr>
+
+<h3>Commentlər</h3>
+
+    {% for c in comments %}
+    <p>
+        <b>{{ c.user.username }}</b>: {{ c.text }}
+    </p>
+    {% empty %}
+         <p>Hələ comment yoxdur</p>
+    {% endfor %}
+
 
 
 		

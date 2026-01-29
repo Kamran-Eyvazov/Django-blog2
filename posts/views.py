@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
-from .models import Category, Post, Author, Like, Favourite, About
+from .models import Category, Post, Author, About, Comment
 
 
 def get_author(user):
@@ -26,6 +26,7 @@ def post (request,slug):
     post.save()
 
     comments = post.comments.all()
+
     latest = Post.objects.order_by('-timestamp')[:3]
     context = {
         'post': post,
@@ -74,12 +75,32 @@ def allposts(request):
     }
     return render(request, 'all_posts.html', context)
 
-def like_post(request, post_id):
-    post = get_object_or_404(Post, id=post_id)
-    Like.objects.get_or_create(user=request.user, post=post)
-    return redirect("post", slug=post.slug)
+def like_post(request, slug):
+    post = get_object_or_404(Post, slug=slug)
+    if request.user in post.likes.all():
+        post.likes.remove(request.user)
+    else:
+        post.likes.add(request.user)
 
-def add_favourite(request, post_id):
-    post = get_object_or_404(Post, id=post_id)
-    Favourite.objects.get_or_create(user=request.user, post=post)
-    return redirect("post", post.slug)
+    return redirect("post", slug=slug)
+
+def add_favourite(request, slug):
+    post = get_object_or_404(Post, slug=slug)
+    if request.user in post.favourites.all():
+        post.favourites.remove(request.user)
+    else:
+        post.favourites.add(request.user)
+
+    return redirect("post", slug=slug)
+
+def post_comment(request, slug):
+    post = get_object_or_404(Post, slug=slug)
+
+    if request.method == 'POST' and request.user.is_authenticated:
+        Comment.objects.create(
+            post=post,
+            user=request.user,
+            text=request.POST.get('comment')
+        )
+    return redirect('post', slug=slug)
+

@@ -31,22 +31,15 @@ class Post(models.Model):
     categories = models.ManyToManyField(Category)
     featured = models.BooleanField()
     views = models.PositiveIntegerField(default=0)
+    likes = models.ManyToManyField(User, related_name="liked_posts", blank=True)
+    favourites = models.ManyToManyField(User, related_name="favourite_posts", blank=True)
+
+    def total_likes(self):
+        return self.likes.count()
 
     def __str__(self):
-        return self.title
+        return self.title.count()
     
-class Comment(models.Model):
-    post = models.ForeignKey(
-        Post,
-        on_delete=models.CASCADE,
-        related_name="comments")
-    
-    name = models.CharField(max_length=100)
-    body = models.TextField()
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return self.name
     
 class Like(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -58,10 +51,9 @@ class Like(models.Model):
 class Favourite(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     post = models.ForeignKey(Post, on_delete=models.CASCADE)
-    created = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"{self.user} - {self.post}"
+     
+    class Meta:
+        unique_together = ('user', 'post')
     
 class About(models.Model):
     title = models.CharField(max_length=200)
@@ -71,6 +63,13 @@ class About(models.Model):
         return self.title
 
 
+class Comment(models.Model):
+    post = models.ForeignKey(Post,related_name='comments', on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    text = models.TextField()
+
+    def __str__(self):
+        return self.text[:20]
 
 
 
